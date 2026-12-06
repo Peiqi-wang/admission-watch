@@ -1,5 +1,5 @@
 """
-116 學年度碩士班甄試名單監看：中央資管（第二梯次錄取名單）、政大資科面試名單、雲科資管、台科資管乙組
+116 學年度碩士班甄試：中央資管「備取遞補」公告監看
 - 從各校教務處／招生組／資管系的公告頁出發，找出「116 + 甄試/碩士 + 面試/複試/名單/榜單/錄取」的公告
 - 新公告 → 寄信通知
 - 打開公告（網頁、PDF）搜尋應考證號碼 → 找到就寄信通知
@@ -29,74 +29,27 @@ UA = {"User-Agent": "Mozilla/5.0 (admission-watch; personal use)"}
 TIMEOUT = 25
 
 SCHOOLS = {
-    # 中央資管：只看「面試（複試）後」的錄取名單（第二梯次），第一梯次與複試名單不再通知
+    # 中央資管：只看碩士班甄試「備取遞補」相關公告（錄取名單已公告過）
+    # 名稱沿用「中央資管」，之前通知過的公告不會再寄
     "中央資管": {
         "id_env": "NCU_ID",
-        "domains": ["im.mgt.ncu.edu.tw", "admission.ncu.edu.tw", "iacs.ncu.edu.tw"],
+        "domains": ["im.mgt.ncu.edu.tw", "admission.ncu.edu.tw"],
         "seeds": [
             "https://im.mgt.ncu.edu.tw/enrollment",
             "https://im.mgt.ncu.edu.tw/enrollment/MS/MSselect",
             "https://im.mgt.ncu.edu.tw/",
+            "https://admission.ncu.edu.tw/p/403-1024-598.php",
             "https://admission.ncu.edu.tw/p/412-1024-2359.php",
-            "https://admission.ncu.edu.tw/",
         ],
-        "require": r"(錄取|正取|備取|榜單|放榜)",
-        "exclude": r"(第一梯次|第1梯次|僅初試)",
-        # 另外：資管系／招生組網頁只要出現新的甄試相關連結就寄信（不限錄取名單）
-        "watch_all": r"(甄試|推甄|碩士班|錄取|榜單|放榜)",
-    },
-    # 政大資科：碩士班甄試面試名單
-    "政大資科": {
-        "id_env": "NCCU_CS_ID",
-        "domains": ["cs.nccu.edu.tw"],
-        "seeds": [
-            # 招生資訊 → 碩士班（面試名單公告在這裡）、公告事項、首頁
-            "https://www.cs.nccu.edu.tw/web/enrollment/enrollment.jsp?dm_no=DM1555054672218",
-            "https://www.cs.nccu.edu.tw/web/news/news.jsp?lang=tw",
-            "https://www.cs.nccu.edu.tw/web/enrollment/enrollment.jsp?lang=tw",
-            "https://www.cs.nccu.edu.tw/web/index/index.jsp",
-        ],
-        "require": r"(面試|口試|複試)",
-        # 另外：系網只要出現新的碩士班甄試相關連結（面試時間表、錄取名單等）就寄信
-        "watch_all": r"(甄試|推甄|碩士班|面試|口試|錄取|榜單|放榜)",
-    },
-    # 雲科資管：碩士班甄試（面試 11/14 已過，主要等錄取名單）。號碼放 YUNTECH_ID
-    "雲科資管": {
-        "id_env": "YUNTECH_ID",
-        "domains": ["mis.yuntech.edu.tw"],
-        "seeds": [
-            "https://www.mis.yuntech.edu.tw/announcements?category=department",
-            "https://www.mis.yuntech.edu.tw/announcements",
-            "https://www.mis.yuntech.edu.tw/",
-            "https://www.mis.yuntech.edu.tw/pages/970-%E7%A2%A9%E5%A3%AB%E7%8F%AD",
-        ],
-        "require": r"(錄取|正取|備取|榜單|放榜)",
-        "watch_all": r"(甄試|推甄|碩士班|錄取|榜單|放榜|正取|備取)",
-    },
-    # 台科資管（乙組）：名稱沿用「台科」，才能接上之前的紀錄（已通知過的口試名單不會再寄）
-    # 號碼放 NTUST_ID，例如「乙組=109200136」
-    "台科": {
-        "id_env": "NTUST_ID",
-        "domains": ["cs.ntust.edu.tw", "admission.ntust.edu.tw"],
-        # 台科資管系的網域是 cs.ntust.edu.tw（不是 mis）
-        "seeds": [
-            # 資管系：系所公告（前兩頁）、首頁、碩士班介紹
-            "https://www.cs.ntust.edu.tw/p/403-1102-1989.php?Lang=zh-tw",
-            "https://www.cs.ntust.edu.tw/p/403-1102-1989-2.php?Lang=zh-tw",
-            "https://www.cs.ntust.edu.tw/",
-            "https://www.cs.ntust.edu.tw/p/412-1102-10836.php?Lang=zh-tw",
-            # 招生組：最新消息、碩博班甄試入學專區、招生資訊首頁
-            "https://www.admission.ntust.edu.tw/p/412-1052-8730.php?Lang=zh-tw",
-            "https://www.admission.ntust.edu.tw/p/412-1052-8735.php?Lang=zh-tw",
-            "https://www.admission.ntust.edu.tw/home.php?Lang=zh-tw",
-        ],
-        "max_pages": 60,
-        "watch_all": r"(甄試|推甄|碩士班|錄取|榜單|放榜|正取|備取)",
+        "require": r"(遞補|備取|候補|缺額)",
+        "watch_all": r"(遞補|備取|候補|缺額)",
+        # 遞補公告常常是同一頁一直更新，所以也比對公告／附件內容有沒有變
+        "watch_content": True,
     },
 }
 
 # 公告標題要符合的條件
-RESULT_WORDS = re.compile(r"(面試|複試|口試|名單|榜單|放榜|錄取|初審|甄試結果|成績)")
+RESULT_WORDS = re.compile(r"(面試|複試|口試|名單|榜單|放榜|錄取|初審|甄試結果|成績|遞補|備取|候補)")
 EXAM_WORDS = re.compile(r"(甄試|碩士|推甄)")
 YEAR = os.environ.get("TARGET_YEAR", "116")
 # 值得點進去繼續找的「列表頁」連結
@@ -289,13 +242,28 @@ def crawl_school(session, name, cfg, ids):
                 queue.append((href, depth + 1))
     log(f"[{name}] 可連線起始頁 {ok_seeds}/{len(cfg['seeds'])}，掃描 {len(seen)} 頁，找到候選公告 {len(notices)} 則")
 
-    # 打開候選公告（以及公告裡的附件）搜尋應考證號
+    # 打開候選公告（以及公告裡的附件）搜尋應考證號；需要時順便記下內容指紋
+    digests = {}
     for url, title in list(notices.items())[:25]:
-        hits.extend(check_notice(session, url, title, ids))
-    return notices, hits, infos
+        texts = [] if cfg.get("watch_content") else None
+        hits.extend(check_notice(session, url, title, ids, texts=texts))
+        if texts:
+            digests[url] = content_digest(texts)
+    return notices, hits, infos, digests
 
 
-def check_notice(session, url, title, ids, show=False):
+def content_digest(texts):
+    """公告與附件內容的指紋。去掉空白和 1~5 位數字（瀏覽次數、日期時間等），准考證號這種長號碼會保留。"""
+    import hashlib
+    h = hashlib.sha256()
+    for url, txt in sorted(texts):
+        norm = re.sub(r"(?<!\d)\d{1,5}(?!\d)", "", re.sub(r"\s+", "", txt))
+        h.update(url.split("?", 1)[0].encode())
+        h.update(norm.encode())
+    return h.hexdigest()
+
+
+def check_notice(session, url, title, ids, show=False, texts=None):
     hits = []
     resp = fetch(session, url)
     if resp is None:
@@ -312,6 +280,8 @@ def check_notice(session, url, title, ids, show=False):
                 docs.append((f"{title} / {text[:60]}", r2))
     for t, r in docs:
         txt = doc_text(r)
+        if texts is not None:
+            texts.append((r.url, txt))
         if show:
             g = os.environ.get("SELFTEST_GREP")
             if g:
@@ -359,16 +329,14 @@ def send_mail(subject, body):
 # ── 快速監看：每分鐘看一次這些網頁，只要出現新連結（新公告）就寄信 ──
 QUICK_STATE_FILE = "quick_state.json"
 QUICK_PAGES = [
-    # (學校, 號碼設定, 網址)
-    ("中央招生組", "NCU_ID", "https://admission.ncu.edu.tw/app/home.php"),
-    # 首頁的公告是用 JavaScript 載入的，實際內容在這些公告列表頁（598 = 碩士班最新消息）
+    # (名稱, 號碼設定, 網址)：每分鐘看一次，只有「遞補／備取」相關的新公告（或名單有你的號碼）才寄信
+    ("中央資管", "NCU_ID", "https://im.mgt.ncu.edu.tw/enrollment"),
+    ("中央資管", "NCU_ID", "https://im.mgt.ncu.edu.tw/enrollment/MS/MSselect"),
     ("中央碩士班最新消息", "NCU_ID", "https://admission.ncu.edu.tw/p/403-1024-598.php"),
-    ("中央招生組", "NCU_ID", "https://admission.ncu.edu.tw/p/403-1024-328.php"),
-    ("中央招生組", "NCU_ID", "https://admission.ncu.edu.tw/p/403-1024-329.php"),
-    ("中央招生組", "NCU_ID", "https://admission.ncu.edu.tw/p/403-1024-608.php"),
     ("中央招生組", "NCU_ID", "https://admission.ncu.edu.tw/p/412-1024-2359.php"),  # 碩士班甄試
-    ("中央招生組", "NCU_ID", "https://admission.ncu.edu.tw/p/412-1024-2340.php"),  # 碩士班
+    ("中央招生組", "NCU_ID", "https://admission.ncu.edu.tw/app/home.php"),
 ]
+QUICK_ALERT = re.compile(r"(遞補|備取|候補|缺額)")
 # 只看同網域、去掉 #錨點 後的連結；固定的選單連結第一次就記進基準，不會被當成新公告
 
 
@@ -418,20 +386,24 @@ def quick_main():
         seen_new.update(fresh)
         if not new:
             continue
-        hit_names.add(name)
         ids = parse_ids(os.environ.get(id_env))
         for href, title in new.items():
             log(f"[{name}] 新連結：{title} | {href}")
-            for t, u, label, num in check_notice(session, href, title or href, ids):
+            hits = check_notice(session, href, title or href, ids) if ids else []
+            for t, u, label, num in hits:
                 found.append(f"✅ 你的{name}應考證號 {num} 出現在：{t}\n   {u}")
-            lines.append(f"🔔 {name}網頁有新公告：{title or '(無標題)'}\n   {href}")
+            if hits or QUICK_ALERT.search(title or ""):
+                hit_names.add(name)
+                lines.append(f"🔔 {name}有新的遞補相關公告：{title or '(無標題)'}\n   {href}")
+            else:
+                log("  （不是遞補相關公告，不寄信）")
     if changed:
         tmp = QUICK_STATE_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(st, f, ensure_ascii=False, indent=1, sort_keys=True)
         os.replace(tmp, QUICK_STATE_FILE)
     if lines:
-        subject = ("✅ 名單有你！" if found else "🔔 網頁有新公告：") + "、".join(sorted(hit_names))
+        subject = ("✅ 遞補名單有你！" if found else "🔔 遞補新公告：") + "、".join(sorted(hit_names))
         send_mail(subject, "\n\n".join(found + lines) + "\n\n（請點連結自行再確認一次。）")
     else:
         log("快速檢查：沒有新連結。")
@@ -470,12 +442,21 @@ def main():
     new_notices = []
     new_hits = []
     new_infos = []
+    updated = []
     # 新加入的學校不建立基準：名單可能已經公告了，現有符合條件的公告也直接通知
     st.setdefault("initialized_schools", [])
     baseline_schools = []
     for name, cfg in SCHOOLS.items():
         ids = parse_ids(os.environ.get(cfg["id_env"]))
-        notices, hits, infos = crawl_school(session, name, cfg, ids)
+        notices, hits, infos, digests = crawl_school(session, name, cfg, ids)
+        # 公告內容有沒有更新（遞補公告常常同一頁持續更新）
+        st_dig = st.setdefault("digests", {})
+        for url, dg in digests.items():
+            key = f"{name}|{url}"
+            old = st_dig.get(key)
+            st_dig[key] = dg
+            if old and old != dg:
+                updated.append((name, notices.get(url, url), url))
         # 寬鬆監看：新出現的甄試相關連結。該校第一次只記錄現有的，不寄信
         seen_info = st.setdefault("infos", {})
         info_init = st.setdefault("info_initialized", [])
@@ -515,7 +496,7 @@ def main():
             lines.append(f"✅ 你的{who}應考證號 {num} 出現在：{title}\n   {url}")
     notify_notices = [] if first_run else [x for x in new_notices if x[0] not in baseline_schools]
     mis_first = sorted(notify_notices, key=lambda x: not is_mis(x[1]))
-    hit_schools = {k.split("|", 1)[0] for k in st["hits"]}
+    hit_schools = {n for n, _, _, _, _ in new_hits}
     for name, title, url in mis_first:
         tag = "【資管】" if is_mis(title) else ""
         note = ("（名單裡已找到你的應考證號，見上方 ✅）" if name in hit_schools
@@ -524,6 +505,8 @@ def main():
 
     for name, title, url in new_infos:
         lines.append(f"🆕 {name}網頁有新的甄試資訊：{title}\n   {url}")
+    for name, title, url in updated:
+        lines.append(f"🔄 {name}遞補公告內容有更新：{title}\n   {url}")
 
     baseline = new_notices if first_run else [x for x in new_notices if x[0] in baseline_schools]
     if baseline:
@@ -536,6 +519,8 @@ def main():
             subject = "✅ 甄試名單有你！" + "、".join(sorted({n + (lb or "") for n, _, _, lb, _ in new_hits}))
         elif notify_notices:
             subject = "📢 甄試新公告：" + "、".join(sorted({n for n, _, _ in notify_notices}))
+        elif updated:
+            subject = "🔄 遞補公告有更新：" + "、".join(sorted({n for n, _, _ in updated}))
         else:
             subject = "🆕 甄試網頁有新資訊：" + "、".join(sorted({n for n, _, _ in new_infos}))
         body = "\n\n".join(lines) + "\n\n（請點連結自行再確認一次。名單若是掃描圖檔，程式可能比對不到號碼。）"
